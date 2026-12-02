@@ -1,11 +1,11 @@
 
-# Check links on the 21st day of the month.
-# 21st as the first letter of this repo is the 21st letter in the alphabet.
+# Check links on the 16th day of the month.
+# 16th as the first letter of the game name (Pron) is the 16th letter in the alphabet.
 on:
   push:
   pull_request:
   schedule:
-  - cron: "0 0 21 * *"
+  - cron: "0 0 16 * *"
 
 name: check_links
 

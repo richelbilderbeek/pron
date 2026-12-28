@@ -1,0 +1,49 @@
+# Upload the version of Pron that is playable in a web browser
+# to https://richelbilderbeek.itch.io/pron
+#
+# Needs the repository secret BUTLER_API_KEY,
+# from https://itch.io/user/settings/api-keys
+name: Release to itch.io
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/release_itch.yaml
+      - pron.pde
+      - scripts/add_game_to_website.sh
+
+jobs:
+  release_itch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check that the itch.io API key is set
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::Add the repository secret BUTLER_API_KEY"
+            exit 1
+          fi
+      - name: Build the game
+        run: |
+          mkdir -p docs/game
+          ./scripts/add_game_to_website.sh
+      - name: Collect the game
+        run: |
+          mkdir itch_build
+          cp docs/game/* itch_build/
+          cp itch_build/pron.html itch_build/index.html
+      - name: Install butler
+        run: |
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          ./butler/butler -V
+      - name: Upload to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: ./butler/butler push itch_build richelbilderbeek/pron:html5

@@ -1,6 +1,7 @@
 # Pron
 
 Tron, written in Processing.
+Play it [in your browser](play.md) or at [itch.io](https://richelbilderbeek.itch.io/pron).
 
 ![Pron v1.0](pron_1_0.png)
 

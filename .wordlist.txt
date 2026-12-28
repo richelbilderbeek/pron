@@ -75,3 +75,6 @@ matplotlib
 seaborn
 NAISS
 donut
+Devlog
+devlog
+itchio

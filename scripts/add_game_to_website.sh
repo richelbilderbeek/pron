@@ -1,10 +1,8 @@
 #!/bin/bash
 #
-# Puts the game in docs/game, so that it can be played in a browser:
-#
-#  - docs/game/pron.pde: the game
-#  - docs/game/processing.min.js: Processing.js, to run the game
-#  - docs/game/pron.html: the page that runs the game
+# Adds the game to the website, so that it can be played from 'docs/play.md'.
+# Creates 'docs/game/pron.html', which runs 'pron.pde'
+# in the browser using Processing.js.
 #
 # Usage, from the project root:
 #
@@ -12,18 +10,22 @@
 
 set -e
 
-if [[ ! -f pron.pde ]]; then
-    echo "FATAL ERROR: cannot find 'pron.pde'."
-    echo "Please run the script from the project root."
-    exit 42
+if [ ! -f pron.pde ]; then
+  echo "FATAL ERROR: run this script from the project root, e.g.:"
+  echo " "
+  echo "  ./scripts/add_game_to_website.sh"
+  exit 42
 fi
 
+mkdir -p docs/game
 cp pron.pde docs/game/
 
-if [[ ! -f docs/game/processing.min.js ]]; then
-    curl --fail --silent --show-error --location \
-      --output docs/game/processing.min.js \
-      https://cdnjs.cloudflare.com/ajax/libs/processing.js/1.6.6/processing.min.js
+# Processing.js runs the sketch in the browser
+if [ ! -e docs/game/processing.min.js ]; then
+  tmp_folder=$(mktemp -d)
+  (cd "$tmp_folder" && npm pack --silent processing-js@1.6.6 > /dev/null && tar xzf processing-js-1.6.6.tgz package/processing.min.js)
+  mv "$tmp_folder/package/processing.min.js" docs/game/
+  rm -rf "$tmp_folder"
 fi
 
 cat > docs/game/pron.html <<'EOF'
@@ -33,7 +35,10 @@ cat > docs/game/pron.html <<'EOF'
   <meta charset="utf-8">
   <title>Pron</title>
   <script src="processing.min.js"></script>
-  <style>html, body { margin: 0; padding: 0; background: black; overflow: hidden; }</style>
+  <style>
+    html, body { margin: 0; background: black; overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; outline: none; }
+  </style>
 </head>
 <body>
   <canvas data-processing-sources="pron.pde" tabindex="0"></canvas>

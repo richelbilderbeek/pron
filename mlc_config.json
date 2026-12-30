@@ -1,7 +1,11 @@
 {
   "ignorePatterns": [
-    { "pattern": "^game/" }
+    { "pattern": "^game/" },
+    { "pattern": "^https://richelbilderbeek.github.io/pron/pron.deb$" },
+    { "pattern": "^https://richelbilderbeek.github.io/pron/pron_windows.zip$" }
   ],
   "retryOn429": true,
+  "retryCount": 5,
+  "fallbackRetryDelay": "30s",
   "aliveStatusCodes": [200, 206]
 }

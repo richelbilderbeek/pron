@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# './build.sh' has built the game already
+override_dh_auto_clean override_dh_auto_configure override_dh_auto_build override_dh_auto_test:
+
+override_dh_auto_install:
+	install -D debian/pron.sh debian/pron/usr/games/pron
+	install -D -m 644 build/pron.jar debian/pron/usr/share/pron/pron.jar
+	install -D -m 644 build/core.jar debian/pron/usr/share/pron/core.jar
+	install -D -m 644 debian/pron.desktop debian/pron/usr/share/applications/pron.desktop
+	install -D -m 644 docs/players.svg debian/pron/usr/share/icons/hicolor/scalable/apps/pron.svg

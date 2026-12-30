@@ -1,0 +1,165 @@
+# Build the Linux, Debian and Windows versions of the game
+# and test these and the browser version
+#
+# All versions are uploaded as artifacts of this workflow.
+# This workflow is also called by create_zensical_website.yaml,
+# which puts the Debian and Windows versions on the website.
+name: Build game
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build_linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: ./download_processing.sh
+
+      - name: Build the game, with the Java it needs
+        run: |
+          mkdir -p sketch/pron
+          cp pron.pde sketch/pron/
+          ./processing-4.3/processing-java --sketch="$PWD/sketch/pron" --output="$PWD/pron_linux" --export --variant linux-amd64
+
+      - run: sudo apt-get update
+      - run: sudo apt-get install --yes xauth xvfb
+
+      - name: The game must start and keep running
+        run: |
+          status=0
+          xvfb-run --auto-servernum timeout 8 ./pron_linux/pron || status=$?
+          test "${status}" -eq 124
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pron_linux
+          path: pron_linux
+          if-no-files-found: error
+
+  build_debian:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: sudo apt-get update
+      - run: sudo apt-get install --yes build-essential debhelper default-jdk desktop-file-utils lintian
+
+      - run: ./download_processing.sh
+      - run: ./build.sh
+
+      - run: desktop-file-validate debian/pron.desktop
+      - run: dpkg-buildpackage --build=binary --no-sign
+
+      - name: Check the package for mistakes
+        run: lintian --fail-on error,warning ../pron_*_all.deb
+
+      - name: Give the package a name without its version
+        run: cp ../pron_*_all.deb pron.deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pron_debian
+          path: pron.deb
+          if-no-files-found: error
+
+  test_debian:
+    needs: build_debian
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["debian:13", "ubuntu:24.04", "ubuntu:26.04"]
+    container: ${{ matrix.system }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pron_debian
+
+      - run: apt-get update
+
+      - name: The package must install
+        run: apt-get install --yes ./pron.deb
+
+      - run: apt-get install --yes xauth xvfb
+
+      - name: The installed game must run on a screen
+        shell: bash
+        run: |
+          status=0
+          QT_QPA_PLATFORM=xcb xvfb-run --auto-servernum timeout 5 /usr/games/pron || status=$?
+          test "${status}" -eq 124
+
+      - name: The package must uninstall
+        shell: bash
+        run: |
+          apt-get remove --yes pron
+          test ! -e /usr/games/pron
+
+  build_windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the game, with the Java it needs
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -OutFile processing.zip https://github.com/processing/processing4/releases/download/processing-1293-4.3/processing-4.3-windows-x64.zip
+          Expand-Archive processing.zip -DestinationPath .
+          New-Item -ItemType Directory sketch/pron
+          Copy-Item pron.pde sketch/pron/
+          ./processing-4.3/processing-java.exe --sketch="$PWD/sketch/pron" --output="$PWD/pron_windows" --export --variant windows-amd64 | Out-Host
+          # Only needed to develop Java programs
+          Remove-Item -Recurse -ErrorAction Ignore pron_windows/java/jmods, pron_windows/java/include, pron_windows/java/lib/src.zip
+          "{0:N0} MB" -f ((Get-ChildItem -Recurse pron_windows | Measure-Object -Sum Length).Sum / 1MB)
+
+      - name: The game must start and keep running without Java or Processing being installed
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse processing-4.3, processing.zip
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          Remove-Item Env:JAVA_HOME -ErrorAction Ignore
+          # As when double-clicking it
+          Start-Process -WorkingDirectory pron_windows -FilePath pron_windows/pron.exe
+          Start-Sleep -Seconds 15
+          # The game is run by its own Java
+          $game = Get-Process | Where-Object { $_.Path -like "$PWD\pron_windows\*" }
+          $game | Format-Table Id, Path, MainWindowTitle
+          if (-not ($game | Where-Object { $_.Path -like "*\java*.exe" })) { exit 1 }
+          $game | Stop-Process -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pron_windows
+          path: pron_windows
+          if-no-files-found: error
+
+  test_play_page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.x
+
+      - run: pip install opencv-python-headless playwright zensical
+      - run: playwright install --with-deps chromium
+      - run: ./scripts/add_game_to_website.sh
+      - run: zensical build --clean --strict
+
+      - name: Play the game on the website
+        run: |
+          mkdir www
+          mv site www/pron
+          python -m http.server 8000 --directory www &
+          sleep 1
+          python scripts/test_play_page.py http://localhost:8000/pron/play/

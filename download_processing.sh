@@ -1,9 +1,16 @@
 #!/bin/bash
-zipfile="processing-3.5.3-linux64.tgz"
+#
+# Download Processing 4.3 for Linux, to the folder 'processing-4.3'
+#
+# Usage, from the project root:
+#
+#   ./download_processing.sh
+set -e
 
-if [ ! -e $zipfile ]
+if [ ! -e processing-4.3 ]
 then
-  wget http://download.processing.org/$zipfile
-fi 
-
-tar zxf $zipfile > /dev/null
+  curl --fail --silent --show-error --location --output processing.tgz \
+    https://github.com/processing/processing4/releases/download/processing-1293-4.3/processing-4.3-linux-x64.tgz
+  tar xzf processing.tgz
+  rm processing.tgz
+fi

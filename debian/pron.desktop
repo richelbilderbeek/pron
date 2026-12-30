@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pron
+GenericName=Tron-like game
+Comment=Make the other player bump into a trail
+Exec=/usr/games/pron
+Icon=pron
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=tron;trail;two players;

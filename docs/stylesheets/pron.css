@@ -1,0 +1,62 @@
+/* The theme of the website matches the theme of the game:
+   the trails of the red and blue player on black */
+
+:root {
+  --md-primary-fg-color: #000;
+  --md-primary-fg-color--light: #333;
+  --md-primary-fg-color--dark: #000;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-accent-fg-color: #5050d0;
+}
+
+.md-footer,
+.md-footer-meta {
+  background: #000;
+}
+
+/* The trails of both players */
+.md-header {
+  border-bottom: 0.15rem solid;
+  border-image: linear-gradient(to right, #8080ff 48%, #000 48%, #000 52%, #ff8080 52%) 1;
+}
+
+/* The title is an arena */
+.md-typeset h1 {
+  background: #000 url("../players.svg") no-repeat center bottom 0.5rem / 95% 0.8rem;
+  border-radius: 0.2rem;
+  color: #fff;
+  font-weight: bold;
+  padding: 0.6rem 1rem 1.8rem;
+  text-align: center;
+}
+
+.md-typeset h2 {
+  border-bottom: 0.15rem solid #ff8080;
+}
+
+.md-typeset h2:nth-of-type(even) {
+  border-bottom-color: #8080ff;
+}
+
+.md-content__inner.md-typeset a:not(.headerlink):not(.md-content__button) {
+  color: #4040c0;
+}
+
+.md-nav__item .md-nav__link--active {
+  color: #c03030;
+  font-weight: 700;
+}
+
+.md-typeset ul:not([class]) > li:nth-child(odd)::marker {
+  color: #ff8080;
+}
+
+.md-typeset ul:not([class]) > li:nth-child(even)::marker {
+  color: #8080ff;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: #000;
+  color: #fff;
+}

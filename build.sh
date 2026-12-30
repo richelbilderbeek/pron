@@ -1,41 +1,25 @@
 #!/bin/bash
-myexe="./processing-3.5.3/processing-java"
-sketch_name=`ls *.pde | cut -d '.' -f 1`
-input_folder="../"$sketch_name
-output_folder=$input_folder"_output"
+#
+# Build the game, in the folder 'build'.
+# Needs a JDK and Processing: run './download_processing.sh' first
+#
+# Usage, from the project root:
+#
+#   ./build.sh
+#   java -cp build/pron.jar:build/core.jar pron
+set -e
 
-if [ ! -e $myexe ]
+if [ ! -e processing-4.3 ]
 then
-  echo "Executable '"$myexe"' not found, line "$LINENO
+  echo "Processing not found, run './download_processing.sh' first"
   exit 1
 fi
 
-if [ ! -e $input_folder ]
-then
-  echo "Input folder '"$input_folder"' not found, line "$LINENO
-  exit 1
-fi
+# Processing needs the sketch in a folder with the same name
+rm -rf build
+mkdir -p build/sketch/pron
+cp pron.pde build/sketch/pron/
+./processing-4.3/processing-java --sketch="${PWD}/build/sketch/pron" --output="${PWD}/build/classes" --force --build
 
-if [ -e $output_folder ]
-then
-  echo "Output folder '"$output_folder"' found, deleting it"
-  rm -rf $output_folder
-fi
-
-if [ -e $output_folder ]
-then
-  echo "Folder '"$output_folder"' could not be deleted, line "$LINENO
-  exit 1
-fi
-
-$myexe --sketch=$input_folder --output=$output_folder --build > /dev/null
-
-if [ -e $output_folder/$sketch_name.class ]
-then
-  # echo "Success"
-  rm -rf $output_folder
-  exit 0
-else
-  echo "Build failed, line "$LINENO
-  exit 1
-fi
+cp processing-4.3/core/library/core.jar build/
+jar --create --file build/pron.jar --main-class pron -C build/classes pron.class

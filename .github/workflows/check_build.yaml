@@ -1,19 +1,11 @@
-# Check that the Processing sketch can be built
+# Check that the game can be built,
+# that its tests pass and measure the code coverage
 name: Check build
 
 on:
   push:
-    paths:
-      - .github/workflows/check_build.yaml
-      - "**.pde"
   pull_request:
-    paths:
-      - .github/workflows/check_build.yaml
-      - "**.pde"
   workflow_dispatch:
-
-env:
-  PROCESSING_URL: https://github.com/processing/processing4/releases/download/processing-1293-4.3/processing-4.3-linux-x64.tgz
 
 jobs:
   check_build:
@@ -21,18 +13,25 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install Processing
+      - name: Install dependencies
         run: |
-          curl --fail --silent --show-error --location --output processing.tgz "$PROCESSING_URL"
-          tar xzf processing.tgz -C "$RUNNER_TEMP"
-          rm processing.tgz
+          sudo apt-get update
+          sudo apt-get install -y default-jdk junit4 libjacoco-java xauth xvfb
 
-      # processing-java needs the sketch folder to have the same name
-      # as the sketch's main .pde file
-      - name: Build the sketch
-        run: |
-          xvfb-run -a "$RUNNER_TEMP/processing-4.3/processing-java" \
-            --sketch="${{ github.workspace }}" \
-            --output="$RUNNER_TEMP/build" \
-            --force \
-            --build
+      - run: ./download_processing.sh
+
+      - name: Build and test the game, fail if a test fails or if the code coverage is below 100%
+        env:
+          JAVA_HOME: /usr/lib/jvm/default-java
+        run: ./test.sh
+
+      # 'main' and 'develop' are at the same commit and Codecov puts a commit
+      # at only one branch: do not upload for 'develop', so that it is 'main'
+      - name: Upload code coverage to Codecov
+        if: always() && github.ref_name != 'develop'
+        uses: codecov/codecov-action@v5
+        with:
+          files: build/lcov.info
+          disable_search: true
+          fail_ci_if_error: false
+          token: ${{ secrets.CODECOV_TOKEN }}

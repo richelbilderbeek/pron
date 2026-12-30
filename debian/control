@@ -1,0 +1,17 @@
+Source: pron
+Section: games
+Priority: optional
+Maintainer: Richèl Bilderbeek <richel@richelbilderbeek.nl>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://richelbilderbeek.github.io/pron/
+Vcs-Git: https://github.com/richelbilderbeek/pron.git
+Vcs-Browser: https://github.com/richelbilderbeek/pron
+Rules-Requires-Root: no
+
+Package: pron
+Architecture: all
+Depends: ${misc:Depends}, default-jre (>= 2:1.17), fonts-dejavu-core
+Description: Tron-like game for two players
+ Make the other player bump into a trail or a score.
+ The world is donut-shaped.

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" preserveAspectRatio="none">
+<!-- The trails of the players of the game, in their colors -->
+<rect width="64" height="64" fill="#000"/>
+<path d="M28 32H8V52" fill="none" stroke="#8080ff" stroke-width="6"/>
+<path d="M36 32H56V12" fill="none" stroke="#ff8080" stroke-width="6"/>
+</svg>

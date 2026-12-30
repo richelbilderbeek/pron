@@ -38,7 +38,8 @@ def main():
     errors = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        page = browser.new_page(viewport={"width": 1600, "height": 1000})
+        # High enough to not have the header of the website over the game
+        page = browser.new_page(viewport={"width": 1600, "height": 2000})
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url)
         frame = page.locator("iframe")

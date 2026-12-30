@@ -663,6 +663,15 @@ public class pron_test
       "The package must install", "The installed game must run on a screen", "The package must uninstall");
   }
 
+  /// Tests R7.9: The game's code coverage is displayed as a badge in the root `README.md` file
+  @Test
+  public void readme_shows_code_coverage_badge() throws IOException
+  {
+    final String readme = read("README.md");
+    assertTrue(readme.contains("codecov.io/gh/richelbilderbeek/"));
+    assertTrue(readme.contains("badge.svg"));
+  }
+
   /// Tests R8.1: There is a Zensical website about the game, that is updated by a CI script
   @Test
   public void website_is_updated_by_ci() throws IOException

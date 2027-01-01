@@ -86,3 +86,4 @@ codecov
 js
 richelbilderbeek
 Pron
+LinkedIn
